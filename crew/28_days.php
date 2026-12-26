@@ -7,6 +7,9 @@
  */
 
 require_once '../config.php';
+// Aplicar seguridad
+check_authorization();
+
 
 // ---------------------------------------------------------------------
 // CONFIGURACIÓN HARDCODED
