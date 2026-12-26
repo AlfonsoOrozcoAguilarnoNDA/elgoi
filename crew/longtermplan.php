@@ -29,6 +29,9 @@
  */
 
 include "../config.php";
+// Aplicar seguridad
+check_authorization();
+
 
 header('Content-Type: text/html; charset=utf-8');
 
