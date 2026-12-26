@@ -10,6 +10,9 @@
 // ============================================
 
 include '../config.php';
+// Aplicar seguridad
+check_authorization();
+
 
 // Verify connection
 if (!isset($link) || $link === false) {
