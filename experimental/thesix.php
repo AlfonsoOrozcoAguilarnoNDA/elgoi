@@ -26,6 +26,9 @@ $section2_pilots = "Dakota Wallace, Taska Mastar, Woo Soo-ji, Sue Rtuda, r1h net
 // =========================================================================
 
 include "../config.php";
+// Aplicar seguridad
+check_authorization();
+
 
 if (!$link) {
     die("Connection Error: " . mysqli_connect_error());
