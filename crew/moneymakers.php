@@ -11,6 +11,9 @@ This file sum a many important fileds of the crew.
  * Recalculates tradefield automatically on every load.
  */
 require_once '../config.php';
+// Aplicar seguridad
+check_authorization();
+
 
 function renewskills($who){
     list($name,$pilot,$data)=avalues319b("select toon_name,email_pilot,skills from PILOTS where toon_number='$who'");
