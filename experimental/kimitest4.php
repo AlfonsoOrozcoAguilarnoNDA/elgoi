@@ -275,24 +275,24 @@ if ($link && !$link->connect_error) {
     $res_pockets = $link->query($sql_pockets);
 
     if ($res_pockets && $res_pockets->num_rows > 0) {
-        // 2. Para cada pocket6: total de pilotos, más bajo y más alto (en skillpoints)
+        // 2. Para cada pocket6: total de pilotos, más bajo y más alto (en skillpoints+unalloc)
         $stmt_pocket = $link->prepare("
             SELECT 
                 COUNT(*) AS total_pilotos,
-                MIN(skillpoints) AS min_sp,
-                MAX(skillpoints) AS max_sp,
+                MIN(skillpoints+unalloc) AS min_sp,
+                MAX(skillpoints+unalloc) AS max_sp,
                 (SELECT toon_name FROM PILOTS 
                  WHERE COALESCE(NULLIF(TRIM(pocket6), ''), 'SIN POCKET') = ?
                    AND LOWER(toon_name) NOT LIKE '%vps%'
                    AND LOWER(toon_name) NOT LIKE '%catalog%'
                    AND skillpoints IS NOT NULL
-                 ORDER BY skillpoints ASC LIMIT 1) AS min_pilot_name,
+                 ORDER BY (skillpoints+unalloc) ASC LIMIT 1) AS min_pilot_name,
                 (SELECT toon_name FROM PILOTS 
                  WHERE COALESCE(NULLIF(TRIM(pocket6), ''), 'SIN POCKET') = ?
                    AND LOWER(toon_name) NOT LIKE '%vps%'
                    AND LOWER(toon_name) NOT LIKE '%catalog%'
                    AND skillpoints IS NOT NULL
-                 ORDER BY skillpoints DESC LIMIT 1) AS max_pilot_name
+                 ORDER BY (skillpoints+unalloc) DESC LIMIT 1) AS max_pilot_name
             FROM PILOTS
             WHERE COALESCE(NULLIF(TRIM(pocket6), ''), 'SIN POCKET') = ?
               AND LOWER(toon_name) NOT LIKE '%vps%'
