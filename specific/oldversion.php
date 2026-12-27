@@ -694,7 +694,7 @@ $pass = css().topboot()."<h1>Ckecking alpha state of $number - $name - $race </h
 while ($fila = mysqli_fetch_object($rs)) {
     $type= $fila->numberskill;
     $desc= $fila->SKILL;    
-    $cad = "<li><a href='./dossier/skill_detail.php?module=dt2&what=$type' target='_blank'>$type</a> $desc";
+    $cad = "<li><a href='../dossier/skill_detail.php?module=dt2&what=$type' target='_blank'>$type</a> $desc";
     if ($type==0) {
       $sql2="select typeID from EVE_CHARSKILLS where description='$desc'";
       
@@ -774,7 +774,7 @@ $o3=0;
     if ($inrace=='') $inrace=0;
     if ($inrace==0) {
       $showzeros="NO"; // config extra  
-      if ($rank>0 or $skillpoints>0) { $cad .="<li><a href='./dossier/skill_detail.php?module=dt2&what=$type' target='_blank'>$type</a> $desc r:$rank $skillpoints"; $o3 +=$skillpoints; }
+      if ($rank>0 or $skillpoints>0) { $cad .="<li><a href='../dossier/skill_detail.php?module=dt2&what=$type' target='_blank'>$type</a> $desc r:$rank $skillpoints"; $o3 +=$skillpoints; }
       if ($rank==0 and $skillpoints==0 and $showzeros<>'NO') { $cad .="<li>$type $desc r:$rank $skillpoints"; $o3 +=$skillpoints; }
       }
   }
@@ -3049,7 +3049,7 @@ if ($tqueue<>"[]"){
       Queue <span class='badge badge-light'>$daysq</span>
   </a>";
 }  
-$hang .="&nbsp; <a target='_blank' class='btn btn-dark btn-sm' href='dossier/alphaassets.php?mode=alpha&t=$toon_number' role='button'>
+$hang .="&nbsp; <a target='_blank' class='btn btn-dark btn-sm' href='../dossier/alphaassets.php?mode=alpha&t=$toon_number' role='button'>
     <i class='fas fa-star mr-2' style='display:none'></i>
     &#945 <span class='badge badge-light'>-</span>
 </a>";
@@ -3688,12 +3688,12 @@ list($jobs,$planets,$standings,$queue,$vencido)=avalues319("select jobs,planets,
         'NORMAL'
     ) from PILOTS where toon_number=$number");
     
-    $botones = "<a href='dossier/alphaassets.php?mode=assets&who=$number' target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Assets'>A</a>";
+    $botones = "<a href='../dossier/alphaassets.php?mode=assets&who=$number' target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Assets'>A</a>";
     if ($standings<>'[]') $botones .= "<a href='?module=111&t=$number' target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Standings'>S</a>";
     if ($queue<>'[]' and $vencido<>'VENCIDO') $botones .= "<a href='?module=113v2&t=$number' target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Queue'><i class='fas fa-tachometer-alt'></i></a>";
     if ($queue<>'[]' and $vencido=='VENCIDO') $botones .= "<a href='?module=113v2&t=$number' target='_blank' class='btn btn-danger btn-sm mr-1' role='button' title='Queue'><i class='fas fa-tachometer-alt'></i></a>";
-                                              $botones .= "<a href='dossier/jack.php?t=$number'           target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Knife'> <i class='fas fa-address-card'></i></a>"; // knife
-                                              //$botones .= "<a href='dossier/alphaassets.php?mode=alpha&t=$number'           target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Alpha'> &#945</a>"; // alpha 122
+                                              $botones .= "<a href='../dossier/jack.php?t=$number'           target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Knife'> <i class='fas fa-address-card'></i></a>"; // knife
+                                              //$botones .= "<a href='../dossier/alphaassets.php?mode=alpha&t=$number'           target='_blank' class='btn btn-outline-secondary btn-sm mr-1' role='button' title='Alpha'> &#945</a>"; // alpha 122
                                               
 // inicia borrar
 $botones .= "<a href='#' 
@@ -3859,7 +3859,7 @@ function charskills_and_queue(){
                 $description = description($what);
 
                 $pass_skills .= "<tr><th>$csh</th>";
-                $pass_skills .= "<td><a href='./dossier/skill_detail.php?module=dt2&what=$what' target='_blank'>$what</a></td>";
+                $pass_skills .= "<td><a href='../dossier/skill_detail.php?module=dt2&what=$what' target='_blank'>$what</a></td>";
                 $pass_skills .= "<td>$description</td>";
                 if ($description == '') $description = 'n/a';
 
