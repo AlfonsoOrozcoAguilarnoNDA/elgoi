@@ -257,7 +257,68 @@ if ($link && !$link->connect_error) {
         }
     }
 }
+// ============================================================================
+// SECCION 1: ESTADISTICAS POR POCKET6 (EXCLUYENDO 'vps' y 'catalog')
+// ============================================================================
+$pocket_stats = [];
+$pocket_total_pilots = 0;
 
+if ($link && !$link->connect_error) {
+    // 1. Obtener DISTINCT pocket6 (excluyendo vps y catalog en toon_name)
+    $sql_pockets = "SELECT DISTINCT COALESCE(NULLIF(TRIM(pocket6), ''), 'SIN POCKET') AS pocket_name
+                    FROM PILOTS
+                    WHERE LOWER(toon_name) NOT LIKE '%vps%'
+                      AND LOWER(toon_name) NOT LIKE '%catalog%'
+                    ORDER BY pocket_name ASC";
+
+    $res_pockets = $link->query($sql_pockets);
+
+    if ($res_pockets && $res_pockets->num_rows > 0) {
+        // 2. Para cada pocket6: total de pilotos, más bajo y más alto (en skillpoints)
+        $stmt_pocket = $link->prepare("
+            SELECT 
+                COUNT(*) AS total_pilotos,
+                MIN(skillpoints) AS min_sp,
+                MAX(skillpoints) AS max_sp,
+                (SELECT toon_name FROM PILOTS 
+                 WHERE COALESCE(NULLIF(TRIM(pocket6), ''), 'SIN POCKET') = ?
+                   AND LOWER(toon_name) NOT LIKE '%vps%'
+                   AND LOWER(toon_name) NOT LIKE '%catalog%'
+                   AND skillpoints IS NOT NULL
+                 ORDER BY skillpoints ASC LIMIT 1) AS min_pilot_name,
+                (SELECT toon_name FROM PILOTS 
+                 WHERE COALESCE(NULLIF(TRIM(pocket6), ''), 'SIN POCKET') = ?
+                   AND LOWER(toon_name) NOT LIKE '%vps%'
+                   AND LOWER(toon_name) NOT LIKE '%catalog%'
+                   AND skillpoints IS NOT NULL
+                 ORDER BY skillpoints DESC LIMIT 1) AS max_pilot_name
+            FROM PILOTS
+            WHERE COALESCE(NULLIF(TRIM(pocket6), ''), 'SIN POCKET') = ?
+              AND LOWER(toon_name) NOT LIKE '%vps%'
+              AND LOWER(toon_name) NOT LIKE '%catalog%'
+        ");
+
+        while ($p = $res_pockets->fetch_assoc()) {
+            $pname = $p['pocket_name'];
+            $stmt_pocket->bind_param("sss", $pname, $pname, $pname);
+            $stmt_pocket->execute();
+            $stat = $stmt_pocket->get_result()->fetch_assoc();
+
+            if ($stat) {
+                $pocket_stats[] = [
+                    'pocket'         => $pname,
+                    'total_pilotos'  => (int)$stat['total_pilotos'],
+                    'min_sp'         => (float)($stat['min_sp'] ?? 0),
+                    'min_pilot_name' => $stat['min_pilot_name'] ?? 'N/A',
+                    'max_sp'         => (float)($stat['max_sp'] ?? 0),
+                    'max_pilot_name' => $stat['max_pilot_name'] ?? 'N/A'
+                ];
+                $pocket_total_pilots += (int)$stat['total_pilotos'];
+            }
+        }
+        $stmt_pocket->close();
+    }
+}
 // ============================================================================
 // OBTENER PILOTOS PARA SECCION 2 (DeepSeek) - por supergroup con nombres
 // ============================================================================
@@ -1018,6 +1079,72 @@ $db_error = ($link && $link->connect_error) ? "Connection error: " . $link->conn
         <!-- ================================================================ -->
         <div class="section-divider"><span>Section 1: Group <?php echo $GRUPO_1_SUPERGROUP; ?> Pilots</span></div>
 
+    <!-- ================================================================ -->
+        <!-- SECCION 1: POCKET6 BREAKDOWN (sin vps ni catalog)               -->
+        <!-- ================================================================ -->
+        <div class="section-divider"><span>Section 1: Pocket6 Breakdown</span></div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="chart-container">
+                    <h5>
+                        <i class="fas fa-layer-group"></i> Pockets Activos (Excluyendo "vps" y "catalog")
+                        <span class="badge badge-primary ml-2"><?php echo count($pocket_stats); ?> pockets | <?php echo $pocket_total_pilots; ?> pilotos</span>
+                    </h5>
+
+                    <?php if (count($pocket_stats) > 0): ?>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pocket6</th>
+                                    <th>Pilotos</th>
+                                    <th>Más Bajo (SP)</th>
+                                    <th>Más Alto (SP)</th>
+                                    <th>Rango / Diferencia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($pocket_stats as $ps): 
+                                    $diff_sp = $ps['max_sp'] - $ps['min_sp'];
+                                ?>
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-primary" style="font-size:12px;">
+                                            <?php echo htmlspecialchars($ps['pocket']); ?>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong><?php echo formatNumber($ps['total_pilotos']); ?></strong>
+                                    </td>
+                                    <td>
+                                        <span style="color:#f85149;font-family:'Courier New',monospace;font-weight:600;">
+                                            <?php echo formatMillions($ps['min_sp']); ?>M SP
+                                        </span>
+                                        <br>
+                                        <small style="color:#8b949e;"><?php echo htmlspecialchars($ps['min_pilot_name']); ?></small>
+                                    </td>
+                                    <td>
+                                        <span style="color:#3fb950;font-family:'Courier New',monospace;font-weight:600;">
+                                            <?php echo formatMillions($ps['max_sp']); ?>M SP
+                                        </span>
+                                        <br>
+                                        <small style="color:#8b949e;"><?php echo htmlspecialchars($ps['max_pilot_name']); ?></small>
+                                    </td>
+                                    <td style="font-family:'Courier New',monospace;color:#d29922;">
+                                        <?php echo formatMillions($diff_sp); ?>M SP
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?php else: ?>
+                        <p style="color:#8b949e;text-align:center;padding:20px;">No se encontraron registros en pocket6 con los filtros aplicados.</p>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
         <!-- ================================================================ -->
         <!-- SECCION 2: SKILL DISTRIBUTION COMPARISON (GRUPO 2) -->
         <!-- ================================================================ -->
