@@ -1078,7 +1078,7 @@ $me=$_SESSION['youremail'];
 list($name) = avalues319("select toon_name from PILOTS where toon_number='$pilot'");
 $name=addslashes($name);
 erase2($name);
-$sql="delete from PILOTS where 1=1 and toon_number='$pilot'"; // depua email_pilot='$me'
+$sql="delete from PILOTS where 1=1 and toon_number='$pilot'"; // depua pilot='$me'
 doaction($sql,"error Biom - 1");
 $sql="update PANELS set pilot_1='',name_1='' where pilot_1='$pilot'"; doaction($sql,"error Biom - 2");
 $sql="update PANELS set pilot_2='',name_2='' where pilot_2='$pilot'"; doaction($sql,"error Biom - 3");
