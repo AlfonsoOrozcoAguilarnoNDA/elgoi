@@ -959,7 +959,7 @@ echo css(). topboot();
 $sql="select EVE_CHARSKILLS.skillpoints,rank,PILOTS.toon_name from EVE_CHARSKILLS 
 LEFT JOIN PILOTS
 ON EVE_CHARSKILLS.toon=PILOTS.toon_number
-where PILOTS.email_pilot='".$_SESSION['youremail']."' and typeID='$num' order by EVE_CHARSKILLS.skillpoints desc,PILOTS.toon_name";
+where PILOTS.='".$_SESSION['youremail']."' and typeID='$num' order by EVE_CHARSKILLS.skillpoints desc,PILOTS.toon_name";
 list($desc)=avalues319("select typeName from invTypes where typeID='$num'"); 
 echo sql2table($sql,"Pilots of your roster with skill $num $desc","ffffcc") ;
 die();
@@ -1020,7 +1020,7 @@ if ($what=='delT') {
 }   
 
 if ($what==''){
-  $sql="select * from PILOTS where email_pilot='$me'"; 
+  $sql="select * from PILOTS where ='$me'"; 
   $rs= mysqli_query($link,$sql);
   sqlerror("error checking biomassed");
   while ($fila = mysqli_fetch_object($rs)) {
@@ -1029,7 +1029,7 @@ if ($what==''){
   } // WHILE
 } // if    
 
-$sql="select * from PILOTS where corpID='1000001' and email_pilot='$me'"; 
+$sql="select * from PILOTS where corpID='1000001' and ='$me'"; 
 $rs= mysqli_query($link,$sql);
 sqlerror("error checking biomassed 2");
   $biomc=0;
@@ -1049,7 +1049,7 @@ sqlerror("error checking biomassed 2");
   $pass .="<form method='POST' action='?module=settings&what=delT'>
   Select a char to delete of your account<br /> <select name='pilot' REQUIRED>
   <option>";
-  $sql="select * from PILOTS where 1=1 order by toon_name";  // depura email_pilot='$me'
+  $sql="select * from PILOTS where 1=1 order by toon_name";  // depura ='$me'
   $rs= mysqli_query($link,$sql);
   sqlerror("error checking biomassed 3");
   $csh=0;
@@ -1078,7 +1078,7 @@ $me=$_SESSION['youremail'];
 list($name) = avalues319("select toon_name from PILOTS where toon_number='$pilot'");
 $name=addslashes($name);
 erase2($name);
-$sql="delete from PILOTS where email_pilot='$me' and toon_number='$pilot'";
+$sql="delete from PILOTS where 1=1 and toon_number='$pilot'"; // depua email_pilot='$me'
 doaction($sql,"error Biom - 1");
 $sql="update PANELS set pilot_1='',name_1='' where pilot_1='$pilot'"; doaction($sql,"error Biom - 2");
 $sql="update PANELS set pilot_2='',name_2='' where pilot_2='$pilot'"; doaction($sql,"error Biom - 3");
