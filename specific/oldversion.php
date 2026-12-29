@@ -1020,7 +1020,7 @@ if ($what=='delT') {
 }   
 
 if ($what==''){
-  $sql="select * from PILOTS"// depura where ='$me'"; 
+  $sql="select * from PILOTS";// depura where ='$me'"; 
   $rs= mysqli_query($link,$sql);
   sqlerror("error checking biomassed");
   while ($fila = mysqli_fetch_object($rs)) {
