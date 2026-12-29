@@ -1049,7 +1049,7 @@ sqlerror("error checking biomassed 2");
   $pass .="<form method='POST' action='?module=settings&what=delT'>
   Select a char to delete of your account<br /> <select name='pilot' REQUIRED>
   <option>";
-  $sql="select * from PILOTS where email_pilot='$me' order by toon_name"; 
+  $sql="select * from PILOTS where 1=1 order by toon_name";  // depura email_pilot='$me'
   $rs= mysqli_query($link,$sql);
   sqlerror("error checking biomassed 3");
   $csh=0;
