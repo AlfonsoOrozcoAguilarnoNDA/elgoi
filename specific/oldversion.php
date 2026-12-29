@@ -1029,7 +1029,7 @@ if ($what==''){
   } // WHILE
 } // if    
 
-$sql="select * from PILOTS where corpID='1000001' and ='$me'"; 
+$sql="select * from PILOTS where corpID='1000001'"; // depura and ='$me'"; 
 $rs= mysqli_query($link,$sql);
 sqlerror("error checking biomassed 2");
   $biomc=0;
