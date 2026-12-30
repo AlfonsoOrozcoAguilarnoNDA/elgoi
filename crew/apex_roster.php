@@ -77,7 +77,7 @@ if ($result2 = mysqli_query($link, $sql)) {
   $total=0;
   while ($obj2 = mysqli_fetch_object($result2)) {
         $total += $obj2->reputation;
-    $enlace="<a target='_blank' href='oldversion.php?module=dp2&what=$obj2->target'>$obj2->target</a>";
+    $enlace="<a target='_blank' href='../specific/oldversion.php?module=dp2&what=$obj2->target'>$obj2->target</a>";
     $sty="";
     list($maxh)=avalues319b("select max(reputation) from DIPLOMATIC where pilot_name in ($cadenapilotos) and target='$obj2->target'");
     
